@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>臺灣遊蕩犬分析｜互動式資料專題</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<style>
+:root{
+    --bg1:#0f172a;
+    --bg2:#111827;
+    --card:#1e293b;
+    --text:#f8fafc;
+    --muted:#cbd5e1;
+
+    --hot:#ef4444;
+    --warn:#f59e0b;
+    --mid:#eab308;
+    --safe:#10b981;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:"Microsoft JhengHei","PingFang TC",sans-serif;
+    background:
+        radial-gradient(circle at top,#1e293b 0%,#0f172a 45%,#020617 100%);
+    color:var(--text);
+    overflow-x:hidden;
+}
+
+header{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+}
+
+header::before{
+    content:"";
+    position:absolute;
+    width:700px;
+    height:700px;
+    background:rgba(239,68,68,.15);
+    filter:blur(100px);
+    border-radius:50%;
+    top:-200px;
+    animation:float 8s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%{transform:translateY(0px);}
+    50%{transform:translateY(30px);}
+    100%{transform:translateY(0px);}
+}
+
+header h1{
+    font-size:clamp(3rem,8vw,6rem);
+    margin-bottom:20px;
+    z-index:2;
+}
+
+header p{
+    color:var(--muted);
+    font-size:1.2rem;
+    z-index:2;
+}
+
+.scroll-tip{
+    position:absolute;
+    bottom:40px;
+    color:#94a3b8;
+    animation:bounce 2s infinite;
+}
+
+@keyframes bounce{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(10px);}
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:40px 20px 100px;
+}
+
+.content-box{
+    background:rgba(30,41,59,.7);
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(10px);
+    border-radius:24px;
+    padding:40px;
+    margin-bottom:50px;
+    box-shadow:0 10px 40px rgba(0,0,0,.3);
+}
+
+h2{
+    font-size:2rem;
+    margin-bottom:25px;
+    border-left:6px solid var(--hot);
+    padding-left:16px;
+}
+
+p{
+    color:var(--muted);
+    line-height:1.9;
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-top:35px;
+}
+
+.stat-card{
+    background:rgba(255,255,255,.04);
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    border:1px solid rgba(255,255,255,.05);
+}
+
+.stat-number{
+    font-size:2.5rem;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.grid-map{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+    gap:16px;
+    margin-top:30px;
+}
+
+.county-card{
+    padding:24px;
+    border-radius:18px;
+    cursor:pointer;
+    transition:.35s;
+    text-align:center;
+    font-weight:bold;
+    position:relative;
+    overflow:hidden;
+}
+
+.county-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);
+    opacity:0;
+    transition:.3s;
+}
+
+.county-card:hover{
+    transform:translateY(-8px) scale(1.03);
+}
+
+.county-card:hover::before{
+    opacity:1;
+}
+
+.bar-chart{
+    margin-top:30px;
+}
+
+.bar-item{
+    margin-bottom:18px;
+}
+
+.bar-header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:8px;
+    font-size:.95rem;
+}
+
+.bar-track{
+    width:100%;
+    height:28px;
+    background:#334155;
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.bar-fill{
+    width:0;
+    height:100%;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    padding-right:10px;
+    color:white;
+    font-size:.8rem;
+    font-weight:bold;
+}
+
+.analysis-text{
+    margin-top:35px;
+    background:rgba(255,255,255,.04);
+    padding:25px;
+    border-radius:18px;
+    border-left:5px solid var(--safe);
+}
+
+#infoBox{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    width:280px;
+    background:rgba(15,23,42,.95);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:20px;
+    padding:24px;
+    backdrop-filter:blur(12px);
+    opacity:0;
+    transform:translateY(30px);
+    transition:.35s;
+    z-index:999;
+    pointer-events:none;
+}
+
+#infoBox.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+#infoBox h3{
+    margin-bottom:10px;
+}
+
+footer{
+    text-align:center;
+    padding:60px 20px;
+    color:#94a3b8;
+}
+
+@media(max-width:768px){
+    .content-box{
+        padding:25px;
+    }
+
+    h2{
+        font-size:1.5rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>臺灣遊蕩犬分析</h1>
+    <p>113 年臺灣遊蕩犬互動式資料專題</p>
+
+    <div class="scroll-tip">
+        ↓ Scroll Down
+    </div>
+</header>
+
+<div class="container">
+
+    <section class="content-box reveal">
+        <h2>研究前言</h2>
+
+        <p>
+            本專題以 113 年臺灣各縣市遊蕩犬統計資料為基礎，透過互動式資料視覺化呈現遊蕩犬數量與密度分布。
+            研究顯示，中南部與偏鄉地區為主要熱區，反映地方資源配置、絕育政策與棄養問題仍存在顯著差異。
+        </p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="dogCounter">0</div>
+                <div>全台遊蕩犬總數</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-number">22</div>
+                <div>統計縣市</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-number">4.04</div>
+                <div>最高密度（臺東）</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-box reveal">
+        <h2>各縣市遊蕩犬估計數</h2>
+
+        <p>點擊縣市查看詳細資料</p>
+
+        <div class="grid-map" id="countyMap"></div>
+
+        <div class="analysis-text">
+            <strong>分析：</strong>
+            臺南市、嘉義縣、高雄市與屏東縣形成主要熱區。
+            中南部農業縣市因土地廣闊、犬隻放養比例較高，導致遊蕩犬問題相對嚴重。
+        </div>
+    </section>
+
+    <section class="content-box reveal">
+        <h2>每百人遊蕩犬密度排行</h2>
+
+        <div class="bar-chart" id="densityChart"></div>
+
+        <div class="analysis-text">
+            <strong>分析：</strong>
+            臺東縣與花蓮縣等東部地區密度偏高，代表人犬比例失衡較明顯。
+            都會區則因人口密度高與管理制度成熟，遊蕩犬密度顯著偏低。
+        </div>
+    </section>
+
+    <section class="content-box reveal">
+        <h2>資料來源</h2>
+
+        <p>
+            1. 農業部動物保護資訊網（113 年）<br>
+            2. 內政部人口統計資料<br>
+            3. 臺灣動物保護相關研究資料
+        </p>
+    </section>
+
+</div>
+
+<div id="infoBox"></div>
+
+<footer>
+    © 2026 臺灣遊蕩犬分析專題 ｜ Designed by 黃華智
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+const data = [
+    {name:"臺南市",count:19990,density:1.08},
+    {name:"嘉義縣",count:16944,density:3.50},
+    {name:"高雄市",count:10200,density:0.37},
+    {name:"屏東縣",count:10024,density:1.26},
+    {name:"新北市",count:9982,density:0.25},
+    {name:"南投縣",count:9644,density:2.02},
+    {name:"彰化縣",count:9313,density:0.75},
+    {name:"臺東縣",count:8551,density:4.04},
+    {name:"臺中市",count:8542,density:0.30},
+    {name:"桃園市",count:7893,density:0.34},
+    {name:"苗栗縣",count:7403,density:1.38},
+    {name:"花蓮縣",count:6983,density:2.20},
+    {name:"雲林縣",count:4934,density:0.74},
+    {name:"基隆市",count:3112,density:0.86},
+    {name:"新竹縣",count:2396,density:0.41},
+    {name:"臺北市",count:1908,density:0.08},
+    {name:"宜蘭縣",count:1630,density:0.36},
+    {name:"嘉義市",count:906,density:0.34},
+    {name:"澎湖縣",count:520,density:0.49},
+    {name:"新竹市",count:516,density:0.11},
+    {name:"金門縣",count:167,density:0.12},
+    {name:"連江縣",count:26,density:0.19}
+];
+
+function getColor(val,isCount){
+    if(isCount){
+        return val >= 10000 ? "#ef4444"
+        : val >= 5000 ? "#f59e0b"
+        : val >= 1000 ? "#eab308"
+        : "#10b981";
+    }
+
+    return val >= 3 ? "#ef4444"
+    : val >= 1 ? "#f59e0b"
+    : "#10b981";
+}
+
+gsap.from("header h1",{
+    y:80,
+    opacity:0,
+    duration:1.2
+});
+
+gsap.from("header p",{
+    y:40,
+    opacity:0,
+    duration:1,
+    delay:.3
+});
+
+const mapDiv = document.getElementById("countyMap");
+const infoBox = document.getElementById("infoBox");
+
+data.forEach((d,index)=>{
+    const div = document.createElement("div");
+
+    div.className = "county-card";
+    div.style.background = getColor(d.count,true);
+
+    div.innerHTML = `
+        <div style="font-size:1.1rem;margin-bottom:8px;">
+            ${d.name}
+        </div>
+
+        <div style="opacity:.9;font-size:.9rem;">
+            ${d.count.toLocaleString()} 隻
+        </div>
+    `;
+
+    div.addEventListener("click",()=>{
+        infoBox.innerHTML = `
+            <h3>${d.name}</h3>
+            <p>遊蕩犬數量：${d.count.toLocaleString()} 隻</p>
+            <p>每百人密度：${d.density}</p>
+        `;
+
+        infoBox.classList.add("show");
+
+        setTimeout(()=>{
+            infoBox.classList.remove("show");
+        },3500);
+    });
+
+    mapDiv.appendChild(div);
+
+    gsap.from(div,{
+        opacity:0,
+        y:50,
+        duration:.6,
+        delay:index * .03,
+        scrollTrigger:div
+    });
+});
+
+const chartDiv = document.getElementById("densityChart");
+
+const sorted = [...data].sort((a,b)=>b.density-a.density);
+
+sorted.forEach(d=>{
+    const item = document.createElement("div");
+    item.className = "bar-item";
+
+    item.innerHTML = `
+        <div class="bar-header">
+            <span>${d.name}</span>
+            <span>${d.density}</span>
+        </div>
+
+        <div class="bar-track">
+            <div class="bar-fill" style="background:${getColor(d.density,false)}">
+                ${d.density}
+            </div>
+        </div>
+    `;
+
+    chartDiv.appendChild(item);
+
+    gsap.to(item.querySelector(".bar-fill"),{
+        width:(d.density / 4.1 * 100) + "%",
+        duration:1.4,
+        ease:"power3.out",
+        scrollTrigger:item
+    });
+});
+
+gsap.to("#dogCounter",{
+    innerHTML:141584,
+    duration:2.5,
+    snap:{innerHTML:1},
+    ease:"power1.out",
+    scrollTrigger:"#dogCounter"
+});
+
+gsap.utils.toArray(".reveal").forEach(section=>{
+    gsap.from(section,{
+        opacity:0,
+        y:80,
+        duration:1,
+        scrollTrigger:{
+            trigger:section,
+            start:"top 80%"
+        }
+    });
+});
+</script>
+
+</body>
+</html>
